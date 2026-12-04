@@ -99,7 +99,8 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
           const isToday = day.date === todayDateStr;
           const parts = day.date.split('-');
           const dayNum = parts[2];
-          const monthShort = parts[1] === '10' ? 'окт' : 'сен';
+          const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+          const monthShort = monthsShort[Number(parts[1]) - 1] || '';
 
           return (
             <button
