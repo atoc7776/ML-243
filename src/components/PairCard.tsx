@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, MapPin, User } from 'lucide-react';
+import { Clock, GraduationCap, MapPin, MessageSquareText, User } from 'lucide-react';
 import { PairItem, PairType } from '../types';
 import { DISCIPLINES } from '../data/scheduleData';
 import { DisciplineIcon } from './DisciplineIcon';
@@ -14,7 +14,7 @@ const TYPE_LABELS: Record<PairType, { label: string; colorClass: string }> = {
   curs: { label: 'Лекция', colorClass: 'text-blue-700' },
   sem: { label: 'Семинар', colorClass: 'text-emerald-700' },
   lab: { label: 'Лабораторная', colorClass: 'text-violet-700' },
-  consult: { label: 'Консультация', colorClass: 'text-amber-700' },
+  consult: { label: 'Консультация', colorClass: 'text-amber-800' },
   exam: { label: 'Экзамен', colorClass: 'text-rose-700' },
 };
 
@@ -25,43 +25,84 @@ export const PairCard: React.FC<PairCardProps> = ({
 }) => {
   const discipline = DISCIPLINES.find((d) => d.id === pair.subjectId);
   const typeConf = TYPE_LABELS[pair.type] || TYPE_LABELS.curs;
-  const accent = discipline?.accentColor || '#6d28d9';
 
+  const isExam = pair.type === 'exam';
+  const isConsult = pair.type === 'consult';
   const isCurrent = status === 'current';
   const isPast = status === 'past';
   const isNext = status === 'next';
 
+  const accent = isExam
+    ? '#e11d48'
+    : isConsult
+    ? '#d97706'
+    : discipline?.accentColor || '#6d28d9';
+
+  const cardSurfaceClass = isCurrent
+    ? 'bg-emerald-50/75 border-emerald-300 shadow-xs'
+    : isExam
+    ? 'bg-rose-50/60 border-rose-300/90 shadow-xs hover:border-rose-400'
+    : isConsult
+    ? 'bg-amber-50/65 border-amber-300/90 hover:border-amber-400'
+    : isNext
+    ? 'bg-amber-50/40 border-amber-200'
+    : isPast
+    ? 'bg-slate-50/60 border-slate-200/70 opacity-75 hover:opacity-100'
+    : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs';
+
+  const iconBg = isCurrent
+    ? '#d1fae5'
+    : isExam
+    ? '#ffe4e6'
+    : isConsult
+    ? '#fef3c7'
+    : `${accent}14`;
+
+  const iconColor = isCurrent ? '#047857' : accent;
+
   return (
     <article
-      className={`group rounded-2xl border p-4 sm:p-5 transition-all duration-150 ${
-        isCurrent
-          ? 'bg-emerald-50/70 border-emerald-300 shadow-xs'
-          : isNext
-          ? 'bg-amber-50/40 border-amber-200'
-          : isPast
-          ? 'bg-slate-50/60 border-slate-200/70 opacity-75 hover:opacity-100'
-          : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs'
-      }`}
+      className={`group rounded-2xl border p-4 sm:p-5 transition-all duration-150 ${cardSurfaceClass}`}
     >
       <div className="flex items-start gap-3.5">
-        {/* Discipline icon tile */}
+        {/* Discipline / event icon tile */}
         <button
           type="button"
           onClick={() => onSelectSubject && pair.subjectId && onSelectSubject(pair.subjectId)}
           className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 hover:scale-105 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
           style={{
-            backgroundColor: isCurrent ? '#d1fae5' : `${accent}14`,
-            color: isCurrent ? '#047857' : accent,
+            backgroundColor: iconBg,
+            color: iconColor,
           }}
-          title={discipline ? `Фильтровать по: ${discipline.ruTitle}` : undefined}
-          aria-label={discipline ? `Фильтровать по предмету ${discipline.ruTitle}` : 'Фильтровать по предмету'}
+          title={
+            isExam || isConsult
+              ? `Показать все экзамены и консультации`
+              : discipline
+              ? `Фильтровать по: ${discipline.ruTitle}`
+              : undefined
+          }
+          aria-label={
+            isExam
+              ? `Экзамен: ${pair.title}`
+              : isConsult
+              ? `Консультация: ${pair.title}`
+              : discipline
+              ? `Фильтровать по предмету ${discipline.ruTitle}`
+              : 'Фильтровать по предмету'
+          }
         >
-          <DisciplineIcon name={discipline?.icon || 'BookOpen'} className="w-5 h-5" />
+          {isExam ? (
+            <GraduationCap className="w-5 h-5" />
+          ) : isConsult ? (
+            <MessageSquareText className="w-5 h-5" />
+          ) : (
+            <DisciplineIcon name={discipline?.icon || 'BookOpen'} className="w-5 h-5" />
+          )}
         </button>
 
         {/* Main card content */}
         <div className="flex-1 min-w-0 space-y-2">
-          {/* Unboxed clean metadata line */}
+          {/* Clean metadata line with highlighted badge for exams & consultations */}
           <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
             <div className="flex items-center gap-2 flex-wrap text-slate-500">
               <span
@@ -72,15 +113,31 @@ export const PairCard: React.FC<PairCardProps> = ({
                 <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 {pair.time}
               </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="inline-flex items-center gap-1 font-medium text-slate-600">
-                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                ауд. {pair.room}
-              </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className={`font-semibold ${typeConf.colorClass}`}>
-                {typeConf.label}
-              </span>
+              {pair.room.trim() !== '' && (
+                <>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+                    <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    ауд. {pair.room}
+                  </span>
+                </>
+              )}
+              {isExam ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-bold">
+                  Экзамен
+                </span>
+              ) : isConsult ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-bold">
+                  Консультация
+                </span>
+              ) : (
+                <>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span className={`font-semibold ${typeConf.colorClass}`}>
+                    {typeConf.label}
+                  </span>
+                </>
+              )}
             </div>
 
             {isCurrent && (

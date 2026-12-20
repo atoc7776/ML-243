@@ -1,13 +1,16 @@
 import React from 'react';
-import { Layers, RotateCcw } from 'lucide-react';
+import { GraduationCap, Layers, RotateCcw } from 'lucide-react';
 import { DisciplineInfo } from '../types';
 import { DisciplineIcon } from './DisciplineIcon';
+
+export const EXAMS_FILTER_ID = 'exams_consults';
 
 interface FilterBarProps {
   disciplines: DisciplineInfo[];
   selectedDiscipline: string;
   onSelectDiscipline: (disciplineId: string) => void;
   pairCountsBySubject: Record<string, number>;
+  examConsultCount: number;
   hasSchedulePairs: boolean;
 }
 
@@ -16,8 +19,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   selectedDiscipline,
   onSelectDiscipline,
   pairCountsBySubject,
+  examConsultCount,
   hasSchedulePairs,
 }) => {
+  const isExamsSelected = selectedDiscipline === EXAMS_FILTER_ID;
+
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2 px-0.5">
@@ -58,6 +64,38 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </span>
           <span>Все предметы</span>
         </button>
+
+        {examConsultCount > 0 && (
+          <button
+            type="button"
+            onClick={() =>
+              onSelectDiscipline(isExamsSelected ? 'all' : EXAMS_FILTER_ID)
+            }
+            className={`flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-150 shrink-0 cursor-pointer border whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 ${
+              isExamsSelected
+                ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                : 'bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100/80 hover:border-amber-300'
+            }`}
+          >
+            <span
+              className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                isExamsSelected
+                  ? 'bg-white/22 text-white'
+                  : 'bg-amber-500/15 text-amber-700'
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+            </span>
+            <span>Экзамены и консультации</span>
+            <span
+              className={`text-[11px] font-semibold tabular-nums ${
+                isExamsSelected ? 'text-white/85' : 'text-amber-700/75'
+              }`}
+            >
+              {examConsultCount}
+            </span>
+          </button>
+        )}
 
         {disciplines.map((d) => {
           const isSelected = selectedDiscipline === d.id;

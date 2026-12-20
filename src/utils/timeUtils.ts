@@ -259,7 +259,7 @@ export function generateIcsFile(pairs: PairItem[]): string {
       `DTSTART;TZID=Europe/Chisinau:${dtStart}`,
       `DTEND;TZID=Europe/Chisinau:${dtEnd}`,
       `SUMMARY:${p.title}`,
-      `LOCATION:Аудитория ${p.room}, ${p.building || ''}`,
+      `LOCATION:${[p.room.trim() ? `Аудитория ${p.room.trim()}` : '', p.building?.trim() || ''].filter(Boolean).join(', ') || 'Уточняется'}`,
       `DESCRIPTION:Преподаватель: ${p.teacherName}\\n${p.details || ''}`,
       'STATUS:CONFIRMED',
       'END:VEVENT'

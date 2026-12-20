@@ -98,13 +98,24 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
           const dayNum = Number(parts[2]);
           const monthShort = MONTHS_SHORT[Number(parts[1]) - 1] || '';
 
-          // Collect discipline accent colors for subtle pair indicators
-          const uniqueSubjectIds = Array.from(
-            new Set(day.pairs.map((p) => p.subjectId))
-          ).slice(0, 4);
-          const indicatorColors = uniqueSubjectIds.map((id) => {
-            const match = DISCIPLINES.find((d) => d.id === id);
-            return match?.accentColor || '#7c3aed';
+          // Collect color indicators (highlight exams/consultations prominently)
+          const hasExam = day.pairs.some((p) => p.type === 'exam');
+          const hasConsult = day.pairs.some((p) => p.type === 'consult');
+          const indicatorColors: string[] = [];
+          if (hasExam) indicatorColors.push('#e11d48');
+          if (hasConsult) indicatorColors.push('#d97706');
+          const regularSubjectIds = Array.from(
+            new Set(
+              day.pairs
+                .filter((p) => p.type !== 'exam' && p.type !== 'consult')
+                .map((p) => p.subjectId)
+            )
+          );
+          regularSubjectIds.forEach((id) => {
+            if (indicatorColors.length < 4) {
+              const match = DISCIPLINES.find((d) => d.id === id);
+              indicatorColors.push(match?.accentColor || '#7c3aed');
+            }
           });
 
           const pairCountLabel =
