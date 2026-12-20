@@ -12,8 +12,9 @@ export interface LiveStatus {
 }
 
 export function parseMinutesFromTime(timeStr: string): number {
+  if (!timeStr || typeof timeStr !== 'string') return 0;
   const [h, m] = timeStr.split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
 }
 
 export function formatMinutes(totalMin: number): string {
@@ -54,16 +55,21 @@ const RU_MONTHS = [
 ];
 
 export function getDayInfo(dateStr: string): { dayName: string; shortDay: string; formattedDate: string; dayNumber: number } {
+  if (!dateStr || typeof dateStr !== 'string' || !dateStr.includes('-')) {
+    return { dayName: 'День', shortDay: '—', formattedDate: '', dayNumber: 0 };
+  }
   const parts = dateStr.split('-');
-  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  const dayIdx = d.getDay();
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
   const dayNum = Number(parts[2]);
-  const monthName = RU_MONTHS[Number(parts[1]) - 1] || '';
+  const d = new Date(year || 2027, (month || 1) - 1, dayNum || 1);
+  const dayIdx = Number.isNaN(d.getDay()) ? 1 : d.getDay();
+  const monthName = RU_MONTHS[(month || 1) - 1] || '';
   return {
     dayName: RU_DAYS[dayIdx] || 'Понедельник',
     shortDay: RU_DAYS_SHORT[dayIdx] || 'Пн',
-    formattedDate: `${dayNum} ${monthName}`,
-    dayNumber: dayNum
+    formattedDate: monthName ? `${dayNum} ${monthName}` : String(dayNum || ''),
+    dayNumber: Number.isFinite(dayNum) ? dayNum : 0
   };
 }
 
@@ -71,6 +77,7 @@ export function groupPairsByDate(pairs: PairItem[], activeTodayStr: string): Sch
   const map = new Map<string, PairItem[]>();
 
   pairs.forEach(p => {
+    if (!p || !p.date) return;
     const list = map.get(p.date) || [];
     list.push(p);
     map.set(p.date, list);
@@ -81,8 +88,7 @@ export function groupPairsByDate(pairs: PairItem[], activeTodayStr: string): Sch
   return sortedDates.map(date => {
     const info = getDayInfo(date);
     const dayPairs = map.get(date) || [];
-    // Sort pairs by startTime
-    dayPairs.sort((a, b) => a.startTime.localeCompare(b.startTime));
+    dayPairs.sort((a, b) => String(a.startTime || '').localeCompare(String(b.startTime || '')));
 
     return {
       date,
@@ -259,7 +265,7 @@ export function generateIcsFile(pairs: PairItem[]): string {
       `DTSTART;TZID=Europe/Chisinau:${dtStart}`,
       `DTEND;TZID=Europe/Chisinau:${dtEnd}`,
       `SUMMARY:${p.title}`,
-      `LOCATION:${[p.room.trim() ? `Аудитория ${p.room.trim()}` : '', p.building?.trim() || ''].filter(Boolean).join(', ') || 'Уточняется'}`,
+      `LOCATION:${[String(p.room || '').trim() ? `Аудитория ${String(p.room).trim()}` : '', String(p.building || '').trim()].filter(Boolean).join(', ') || 'Уточняется'}`,
       `DESCRIPTION:Преподаватель: ${p.teacherName}\\n${p.details || ''}`,
       'STATUS:CONFIRMED',
       'END:VEVENT'

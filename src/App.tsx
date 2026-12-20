@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Archive, ArrowRight, Calendar } from 'lucide-react';
+import { Archive, ArrowRight, Calendar, RefreshCw } from 'lucide-react';
 import {
   SCHEDULE_PAIRS,
   SCHEDULE_PAIRS_SEM2,
@@ -20,10 +20,15 @@ import { DaysTabs } from './components/DaysTabs';
 import { PairCard } from './components/PairCard';
 import { ShareModal } from './components/ShareModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { clearAppCachesAndReload } from './utils/cacheUtils';
 
 function parseInitialSemester(): SemesterId {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('sem') === '1' ? 1 : 2;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('sem') === '1' ? 1 : 2;
+  } catch {
+    return 2;
+  }
 }
 
 function getSemesterPairs(sem: SemesterId): PairItem[] {
@@ -61,6 +66,12 @@ export default function App() {
     return pickDefaultDate(getSemesterPairs(sem), today);
   });
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isRefreshingCache, setIsRefreshingCache] = useState(false);
+
+  const handleRefreshCache = useCallback(async () => {
+    setIsRefreshingCache(true);
+    await clearAppCachesAndReload();
+  }, []);
 
   // Refresh clock every 30s for live pair status
   useEffect(() => {
@@ -409,6 +420,19 @@ export default function App() {
           )}
         </section>
       </main>
+
+      <footer className="max-w-5xl mx-auto px-4 sm:px-6 pt-2 pb-4 flex items-center justify-between gap-3 text-xs text-slate-400">
+        <span>ML-243 · Расписание занятий</span>
+        <button
+          type="button"
+          onClick={handleRefreshCache}
+          disabled={isRefreshingCache}
+          className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-violet-700 hover:bg-violet-50 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingCache ? 'animate-spin' : ''}`} />
+          <span>{isRefreshingCache ? 'Обновляем…' : 'Обновить кэш'}</span>
+        </button>
+      </footer>
 
       <ShareModal
         isOpen={isShareOpen}

@@ -111,14 +111,14 @@ export const PairCard: React.FC<PairCardProps> = ({
                 }`}
               >
                 <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                {pair.time}
+                {pair.time || '—'}
               </span>
-              {pair.room.trim() !== '' && (
+              {String(pair.room || '').trim() !== '' && (
                 <>
                   <span aria-hidden="true" className="text-slate-300">·</span>
                   <span className="inline-flex items-center gap-1 font-medium text-slate-600">
                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    ауд. {pair.room}
+                    ауд. {String(pair.room).trim()}
                   </span>
                 </>
               )}
@@ -154,22 +154,24 @@ export const PairCard: React.FC<PairCardProps> = ({
 
           {/* Subject title */}
           <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
-            {pair.title}
+            {pair.title || discipline?.ruTitle || 'Занятие'}
           </h3>
 
           {/* Teacher row */}
-          <div className="flex items-center justify-between gap-2 text-xs text-slate-600 pt-0.5">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span className="truncate font-medium">{pair.teacherName}</span>
-            </div>
+          {String(pair.teacherName || '').trim() !== '' && (
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 pt-0.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="truncate font-medium">{pair.teacherName}</span>
+              </div>
 
-            {pair.building && (
-              <span className="text-slate-400 hidden sm:inline shrink-0">
-                {pair.building}
-              </span>
-            )}
-          </div>
+              {pair.building && (
+                <span className="text-slate-400 hidden sm:inline shrink-0">
+                  {pair.building}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </article>
