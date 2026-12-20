@@ -238,9 +238,9 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
       <Header onOpenShare={() => setIsShareOpen(true)} />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+      <main className="max-w-5xl mx-auto px-3.5 sm:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4">
         {/* Workspace toolbar: Semester switcher + clean date context */}
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div
             className="inline-flex items-center p-1 bg-slate-200/70 rounded-xl self-start"
             role="tablist"
@@ -256,7 +256,7 @@ export default function App() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleSwitchSemester(sem)}
-                  className={`flex items-center gap-1.5 min-h-[36px] px-3.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+                  className={`flex items-center gap-1.5 min-h-[32px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
                     isActive
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -277,7 +277,7 @@ export default function App() {
             })}
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-500 px-0.5">
             <span className="capitalize font-medium text-slate-700">
               {formattedHeaderDate}
             </span>
@@ -297,7 +297,7 @@ export default function App() {
         />
 
         {/* Schedule container */}
-        <section className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-6 shadow-xs space-y-5">
+        <section className="bg-white rounded-3xl border border-slate-200/80 p-3 sm:p-5 shadow-xs space-y-3 sm:space-y-4">
           {semesterPairs.length === 0 ? (
             <div className="text-center py-10 px-4 space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
@@ -333,9 +333,9 @@ export default function App() {
               />
 
               {/* Active day heading */}
-              <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-3">
+              <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-2">
                 <div className="flex items-baseline gap-2 flex-wrap">
-                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                  <h2 className="text-[15px] sm:text-lg font-extrabold text-slate-900">
                     {selectedDayInfo.dayName}
                   </h2>
                   <span className="text-xs sm:text-sm font-medium text-slate-500">
@@ -353,7 +353,7 @@ export default function App() {
               </div>
 
               {activeDayPairs.length === 0 ? (
-                <div className="text-center py-10 px-4 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 space-y-3">
+                <div className="text-center py-8 px-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
                     <Calendar className="w-6 h-6" />
                   </div>
@@ -402,7 +402,7 @@ export default function App() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {activeDayPairs.map((pair) => {
                     const pairStatus = getPairStatus(pair, todayDateStr, currentTime);
                     return (

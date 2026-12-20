@@ -63,9 +63,9 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
   }, [selectedDate, centerTab]);
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-1.5 text-xs">
           <Calendar className="w-3.5 h-3.5 text-violet-600 shrink-0" />
           <span className="font-semibold text-slate-700">Дни занятий</span>
           <span className="text-slate-400" aria-hidden="true">·</span>
@@ -137,7 +137,7 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
                 onSelectDate(day.date);
                 centerTab(day.date, true);
               }}
-              className={`flex flex-col items-center justify-center min-w-[74px] sm:min-w-[84px] min-h-[78px] py-2 px-2.5 rounded-2xl border transition-all duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+              className={`flex flex-col items-center justify-center min-w-[66px] sm:min-w-[78px] min-h-[66px] py-1.5 px-2 rounded-2xl border transition-all duration-150 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
                 isSelected
                   ? 'bg-violet-700 text-white border-violet-700 shadow-sm'
                   : isToday

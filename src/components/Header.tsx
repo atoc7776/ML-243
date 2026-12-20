@@ -10,16 +10,17 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onOpenShare }) => {
   return (
     <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand zone */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
           <img
             src="/icon-header.png"
             alt={`Логотип ${GROUP_NAME}`}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0 shadow-xs"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl shrink-0 shadow-xs"
           />
-          <span className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight whitespace-nowrap truncate">
-            Расписание {GROUP_NAME}
+          <span className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight whitespace-nowrap">
+            <span className="sm:hidden">{GROUP_NAME}</span>
+            <span className="hidden sm:inline">Расписание {GROUP_NAME}</span>
           </span>
         </div>
 

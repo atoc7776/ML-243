@@ -39,16 +39,16 @@ export const PairCard: React.FC<PairCardProps> = ({
     : discipline?.accentColor || '#6d28d9';
 
   const cardSurfaceClass = isCurrent
-    ? 'bg-emerald-50/75 border-emerald-300 shadow-xs'
+    ? 'bg-emerald-50/75 border border-emerald-300/80 shadow-xs'
     : isExam
-    ? 'bg-rose-50/60 border-rose-300/90 shadow-xs hover:border-rose-400'
+    ? 'bg-rose-50/65 border border-rose-200/75 border-l-[3px] border-l-rose-500 shadow-xs hover:bg-rose-50/90'
     : isConsult
-    ? 'bg-amber-50/65 border-amber-300/90 hover:border-amber-400'
+    ? 'bg-amber-50/70 border border-amber-200/75 border-l-[3px] border-l-amber-500 shadow-xs hover:bg-amber-50/95'
     : isNext
-    ? 'bg-amber-50/40 border-amber-200'
+    ? 'bg-amber-50/40 border border-amber-200/80 shadow-2xs'
     : isPast
-    ? 'bg-slate-50/60 border-slate-200/70 opacity-75 hover:opacity-100'
-    : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs';
+    ? 'bg-slate-50/60 border border-slate-200/70 opacity-75 hover:opacity-100'
+    : 'bg-white border border-slate-200/80 hover:border-slate-300 hover:shadow-xs';
 
   const iconBg = isCurrent
     ? '#d1fae5'
@@ -62,7 +62,7 @@ export const PairCard: React.FC<PairCardProps> = ({
 
   return (
     <article
-      className={`group rounded-2xl border p-4 sm:p-5 transition-all duration-150 ${cardSurfaceClass}`}
+      className={`group rounded-2xl p-3.5 sm:p-4.5 transition-all duration-150 ${cardSurfaceClass}`}
     >
       <div className="flex items-start gap-3.5">
         {/* Discipline / event icon tile */}

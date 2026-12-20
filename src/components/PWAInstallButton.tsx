@@ -87,12 +87,12 @@ export const PWAInstallButton: React.FC = () => {
                       1
                     </span>
                     <span className="flex items-center gap-1 flex-wrap">
-                      Нажмите кнопку
+                      Нажмите
                       <strong className="inline-flex items-center gap-1 text-slate-900 font-semibold">
                         <Share className="w-3.5 h-3.5 text-violet-600" />
-                        Поделиться
+                        «Поделиться»
                       </strong>
-                      в панели Safari.
+                      (квадрат со стрелкой вверх) внизу Safari.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -100,10 +100,10 @@ export const PWAInstallButton: React.FC = () => {
                       2
                     </span>
                     <span className="flex items-center gap-1 flex-wrap">
-                      Прокрутите вниз и выберите
+                      Выберите
                       <strong className="inline-flex items-center gap-1 text-slate-900 font-semibold">
                         <PlusSquare className="w-3.5 h-3.5 text-violet-600" />
-                        На экран «Домой»
+                        «На экран Домой»
                       </strong>.
                     </span>
                   </li>
@@ -112,7 +112,7 @@ export const PWAInstallButton: React.FC = () => {
                       3
                     </span>
                     <span>
-                      Нажмите <strong className="text-slate-900 font-semibold">Добавить</strong> в правом верхнем углу.
+                      Нажмите <strong className="text-slate-900 font-semibold">«Добавить»</strong>.
                     </span>
                   </li>
                 </ol>
