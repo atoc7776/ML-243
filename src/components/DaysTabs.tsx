@@ -23,7 +23,6 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
   onGoToToday,
 }) => {
   const isTodaySelected = selectedDate === todayDateStr;
-  const hasTodayInSchedule = days.some((d) => d.date === todayDateStr);
   const containerRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
@@ -32,8 +31,13 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
       const container = containerRef.current;
       if (!container) return;
 
-      const btn = tabRefs.current.get(dateStr) || tabRefs.current.get(todayDateStr);
-      if (!btn) return;
+      const btn = tabRefs.current.get(dateStr);
+      if (!btn) {
+        if (days.length > 0 && dateStr < days[0].date) {
+          container.scrollTo({ left: 0, behavior: smooth ? 'smooth' : 'auto' });
+        }
+        return;
+      }
 
       const containerWidth = container.clientWidth;
       const btnLeft = btn.offsetLeft;
@@ -45,7 +49,7 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
         behavior: smooth ? 'smooth' : 'auto',
       });
     },
-    [todayDateStr]
+    [days]
   );
 
   useEffect(() => {
@@ -72,14 +76,14 @@ export const DaysTabs: React.FC<DaysTabsProps> = ({
           <span className="text-slate-500">{periodLabel}</span>
         </div>
 
-        {!isTodaySelected && hasTodayInSchedule && (
+        {!isTodaySelected && (
           <button
             type="button"
             onClick={() => {
               onGoToToday();
               centerTab(todayDateStr, true);
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-700 hover:text-violet-900 bg-violet-50 hover:bg-violet-100 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-violet-700 hover:text-violet-900 bg-violet-50 hover:bg-violet-100 border border-violet-200/80 px-2.5 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
             <span>Сегодня</span>

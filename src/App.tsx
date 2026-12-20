@@ -35,12 +35,27 @@ function getSemesterPairs(sem: SemesterId): PairItem[] {
   return sem === 1 ? SCHEDULE_PAIRS : SCHEDULE_PAIRS_SEM2;
 }
 
-function pickDefaultDate(pairs: PairItem[], todayStr: string): string {
-  if (pairs.length === 0) return todayStr;
+const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+
+function formatShortDateLabel(dateStr: string): string {
+  const parts = dateStr.split('-');
+  const day = Number(parts[2]);
+  const monthIdx = Number(parts[1]) - 1;
+  return `${day} ${MONTHS_SHORT[monthIdx] || ''}`.trim();
+}
+
+function findNearestDate(pairs: PairItem[], todayStr: string): { date: string; isUpcoming: boolean } | null {
+  if (pairs.length === 0) return null;
   const dates = Array.from(new Set(pairs.map((p) => p.date))).sort();
-  if (dates.includes(todayStr)) return todayStr;
+  if (dates.includes(todayStr)) return { date: todayStr, isUpcoming: false };
   const nextUpcoming = dates.find((d) => d > todayStr);
-  return nextUpcoming || dates[dates.length - 1];
+  if (nextUpcoming) return { date: nextUpcoming, isUpcoming: true };
+  return { date: dates[dates.length - 1], isUpcoming: false };
+}
+
+function pickDefaultDate(pairs: PairItem[], todayStr: string): string {
+  const nearest = findNearestDate(pairs, todayStr);
+  return nearest ? nearest.date : todayStr;
 }
 
 export default function App() {
@@ -60,11 +75,8 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     return params.get('subject') || 'all';
   });
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
-    const sem = parseInitialSemester();
-    const today = getTodayDateString(new Date());
-    return pickDefaultDate(getSemesterPairs(sem), today);
-  });
+  // Always initialize to the user's real calendar date — never substitute a future schedule date
+  const [selectedDate, setSelectedDate] = useState<string>(() => getTodayDateString(new Date()));
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [isRefreshingCache, setIsRefreshingCache] = useState(false);
 
@@ -182,7 +194,7 @@ export default function App() {
       if (targetDate) {
         setSelectedDate(targetDate);
       } else {
-        setSelectedDate(pickDefaultDate(getSemesterPairs(nextSem), todayDateStr));
+        setSelectedDate(todayDateStr);
       }
     },
     [todayDateStr]
@@ -232,7 +244,13 @@ export default function App() {
   const pairWord = (n: number) =>
     n === 1 ? 'занятие' : n > 1 && n < 5 ? 'занятия' : 'занятий';
 
+  const todayInfo = useMemo(() => getDayInfo(todayDateStr), [todayDateStr]);
+  const nearestTarget = useMemo(
+    () => findNearestDate(semesterPairs, todayDateStr),
+    [semesterPairs, todayDateStr]
+  );
   const firstFilteredDate = scheduleDays.length > 0 ? scheduleDays[0].date : null;
+  const isViewingRealToday = selectedDate === todayDateStr;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
@@ -353,51 +371,71 @@ export default function App() {
               </div>
 
               {activeDayPairs.length === 0 ? (
-                <div className="text-center py-8 px-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3">
+                <div className="text-center py-9 sm:py-11 px-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3.5">
                   <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
                     <Calendar className="w-6 h-6" />
                   </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-bold text-slate-900">
+                  <div className="space-y-1.5">
+                    <p className="text-base font-extrabold text-slate-900">
                       {selectedDiscipline === EXAMS_FILTER_ID
                         ? 'В этот день нет экзаменов или консультаций'
                         : selectedDiscipline !== 'all'
                         ? `В этот день нет пар по предмету «${activeDisciplineInfo?.shortTitle || ''}»`
+                        : isViewingRealToday
+                        ? 'Сегодня пар нет — да, чудеса случаются!'
                         : 'В этот день занятий нет'}
                     </p>
-                    <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
                       {selectedDiscipline !== 'all'
                         ? 'Выберите другой день выше или сбросьте фильтр.'
+                        : isViewingRealToday
+                        ? `На ${todayInfo.formattedDate} занятий и экзаменов не запланировано. Можно спокойно отдохнуть (или чуть-чуть подготовиться).`
                         : `Доступны учебные дни периода ${semesterMeta.period}.`}
                     </p>
                   </div>
                   <div className="flex items-center justify-center gap-2 flex-wrap pt-1">
-                    {selectedDiscipline !== 'all' && (
+                    {selectedDiscipline !== 'all' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDiscipline('all')}
+                          className="min-h-[38px] text-xs font-semibold text-violet-700 hover:text-violet-900 bg-white border border-violet-200 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+                        >
+                          Показать все предметы
+                        </button>
+                        {firstFilteredDate && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedDate(firstFilteredDate)}
+                            className="min-h-[38px] text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 px-4 py-2 rounded-xl transition-colors cursor-pointer shadow-xs"
+                          >
+                            Открыть ближайший день ({formatShortDateLabel(firstFilteredDate)})
+                          </button>
+                        )}
+                      </>
+                    ) : nearestTarget && nearestTarget.date !== selectedDate ? (
                       <button
                         type="button"
-                        onClick={() => setSelectedDiscipline('all')}
-                        className="min-h-[38px] text-xs font-semibold text-violet-700 hover:text-violet-900 bg-white border border-violet-200 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+                        onClick={() => setSelectedDate(nearestTarget.date)}
+                        className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 active:bg-violet-900 px-4 py-2 rounded-xl transition-colors cursor-pointer shadow-xs"
                       >
-                        Показать все предметы
+                        <span>
+                          {nearestTarget.isUpcoming
+                            ? `Открыть ближайший день (${formatShortDateLabel(nearestTarget.date)})`
+                            : `Открыть последний день (${formatShortDateLabel(nearestTarget.date)})`}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                       </button>
-                    )}
-                    {firstFilteredDate && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedDate(firstFilteredDate)}
-                        className="min-h-[38px] text-xs font-semibold text-white bg-violet-700 hover:bg-violet-800 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
-                      >
-                        К ближайшему дню
-                      </button>
-                    )}
-                    {scheduleBounds.maxDate && selectedDate !== scheduleBounds.maxDate && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedDate(scheduleBounds.maxDate!)}
-                        className="min-h-[38px] text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
-                      >
-                        Последний день
-                      </button>
+                    ) : (
+                      scheduleBounds.maxDate && selectedDate !== scheduleBounds.maxDate && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDate(scheduleBounds.maxDate!)}
+                          className="min-h-[38px] text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+                        >
+                          Последний день
+                        </button>
+                      )
                     )}
                   </div>
                 </div>
