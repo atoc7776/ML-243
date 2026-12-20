@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Archive, ArrowRight, Calendar, RefreshCw } from 'lucide-react';
+import { Archive, ArrowRight, Calendar, CalendarClock, Coffee, RefreshCw } from 'lucide-react';
 import {
   SCHEDULE_PAIRS,
   SCHEDULE_PAIRS_SEM2,
@@ -10,7 +10,9 @@ import { PairItem, SemesterId } from './types';
 import {
   getTodayDateString,
   getScheduleDateBounds,
+  getCalendarDaysDiff,
   groupPairsByDate,
+  calculateLiveStatus,
   getPairStatus,
   getDayInfo,
 } from './utils/timeUtils';
@@ -249,6 +251,35 @@ export default function App() {
     () => findNearestDate(semesterPairs, todayDateStr),
     [semesterPairs, todayDateStr]
   );
+
+  const todayAllPairs = useMemo(
+    () =>
+      semesterPairs
+        .filter((p) => p.date === todayDateStr)
+        .sort((a, b) => String(a.startTime || '').localeCompare(String(b.startTime || ''))),
+    [semesterPairs, todayDateStr]
+  );
+
+  const liveTodayStatus = useMemo(
+    () => calculateLiveStatus(todayAllPairs, todayDateStr, currentTime, todayDateStr),
+    [todayAllPairs, todayDateStr, currentTime]
+  );
+
+  // Days until session start (18.01.2027) — strictly disappears on/after minDate
+  const isBeforeSessionStart = Boolean(
+    activeSemester === 2 && scheduleBounds.minDate && todayDateStr < scheduleBounds.minDate
+  );
+  const daysUntilSessionStart = useMemo(() => {
+    if (!isBeforeSessionStart || !scheduleBounds.minDate) return 0;
+    return Math.max(0, getCalendarDaysDiff(todayDateStr, scheduleBounds.minDate));
+  }, [isBeforeSessionStart, scheduleBounds.minDate, todayDateStr]);
+
+  // Days until nearest upcoming day during an active semester gap (no pairs today)
+  const daysUntilNearestDay = useMemo(() => {
+    if (isBeforeSessionStart || !nearestTarget || !nearestTarget.isUpcoming) return 0;
+    return Math.max(0, getCalendarDaysDiff(todayDateStr, nearestTarget.date));
+  }, [isBeforeSessionStart, nearestTarget, todayDateStr]);
+
   const firstFilteredDate = scheduleDays.length > 0 ? scheduleDays[0].date : null;
   const isViewingRealToday = selectedDate === todayDateStr;
 
@@ -294,6 +325,87 @@ export default function App() {
             <span>{semesterMeta.subtitle}</span>
           </div>
         </section>
+
+        {/* Live session / break status banner */}
+        {isBeforeSessionStart && scheduleBounds.minDate && (
+          <button
+            type="button"
+            onClick={() => setSelectedDate(scheduleBounds.minDate!)}
+            className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-violet-50/90 border border-violet-200/80 text-left hover:bg-violet-100/75 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-violet-600/10 text-violet-700 flex items-center justify-center shrink-0">
+                <CalendarClock className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-violet-950 leading-snug truncate">
+                  До старта сессии {formatShortDateLabel(scheduleBounds.minDate)} ·{' '}
+                  <span className="tabular-nums">{daysUntilSessionStart} дн.</span>
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-violet-600 shrink-0" />
+          </button>
+        )}
+
+        {!isBeforeSessionStart && liveTodayStatus.state === 'break' && (
+          <div className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-amber-50/90 border border-amber-200/90">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0">
+                <Coffee className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-amber-950 leading-snug">
+                  Перерыв — время на кофе и перекус
+                </p>
+                {liveTodayStatus.nextPair && typeof liveTodayStatus.minutesUntilNext === 'number' && (
+                  <p className="text-[11px] text-amber-800/80 truncate tabular-nums">
+                    Ещё {liveTodayStatus.minutesUntilNext} мин · следующая в {liveTodayStatus.nextPair.startTime}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!isBeforeSessionStart && liveTodayStatus.state === 'current' && liveTodayStatus.currentPair && (
+          <button
+            type="button"
+            onClick={handleGoToToday}
+            className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 text-left hover:bg-emerald-100/70 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0 ml-1" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-emerald-950 truncate">
+                  Идёт пара: {liveTodayStatus.currentPair.title}
+                </p>
+                {typeof liveTodayStatus.minutesRemainingInCurrent === 'number' && (
+                  <p className="text-[11px] text-emerald-800/80 tabular-nums">
+                    Осталось {liveTodayStatus.minutesRemainingInCurrent} мин
+                  </p>
+                )}
+              </div>
+            </div>
+          </button>
+        )}
+
+        {!isBeforeSessionStart && todayAllPairs.length === 0 && daysUntilNearestDay > 0 && nearestTarget && (
+          <button
+            type="button"
+            onClick={() => setSelectedDate(nearestTarget.date)}
+            className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl bg-slate-100/90 border border-slate-200/80 text-left hover:bg-slate-200/60 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <CalendarClock className="w-4 h-4 text-violet-600 shrink-0" />
+              <p className="text-xs font-semibold text-slate-800 truncate">
+                До ближайшего дня ({formatShortDateLabel(nearestTarget.date)}):{' '}
+                <span className="tabular-nums font-bold">{daysUntilNearestDay} дн.</span>
+              </p>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+          </button>
+        )}
 
         {/* Single discipline filter bar */}
         <FilterBar

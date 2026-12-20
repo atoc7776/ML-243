@@ -43,6 +43,18 @@ export function getScheduleDateBounds(allPairs: PairItem[]): { minDate: string |
   };
 }
 
+/**
+ * Timezone-safe whole calendar day difference: targetDateStr - baseDateStr (YYYY-MM-DD)
+ */
+export function getCalendarDaysDiff(baseDateStr: string, targetDateStr: string): number {
+  const [by, bm, bd] = baseDateStr.split('-').map(Number);
+  const [ty, tm, td] = targetDateStr.split('-').map(Number);
+  if (!by || !bm || !bd || !ty || !tm || !td) return 0;
+  const baseUtc = Date.UTC(by, bm - 1, bd);
+  const targetUtc = Date.UTC(ty, tm - 1, td);
+  return Math.round((targetUtc - baseUtc) / (1000 * 60 * 60 * 24));
+}
+
 export function getInitialScheduleDate(currentTime: Date, _allPairs: PairItem[]): string {
   return getTodayDateString(currentTime);
 }

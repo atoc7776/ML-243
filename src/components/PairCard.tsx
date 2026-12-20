@@ -32,33 +32,37 @@ export const PairCard: React.FC<PairCardProps> = ({
   const isPast = status === 'past';
   const isNext = status === 'next';
 
-  const accent = isExam
+  const accent = isCurrent
+    ? '#059669'
+    : isExam
     ? '#e11d48'
     : isConsult
     ? '#d97706'
     : discipline?.accentColor || '#6d28d9';
 
   const cardSurfaceClass = isCurrent
-    ? 'bg-emerald-50/75 border border-emerald-300/80 shadow-xs'
+    ? 'bg-emerald-50/85 border border-emerald-300 border-l-[3px] border-l-emerald-500 shadow-sm ring-1 ring-emerald-400/25'
+    : isPast
+    ? 'bg-slate-50/80 border border-slate-200/70 opacity-50 grayscale-[25%] hover:opacity-85'
     : isExam
     ? 'bg-rose-50/65 border border-rose-200/75 border-l-[3px] border-l-rose-500 shadow-xs hover:bg-rose-50/90'
     : isConsult
     ? 'bg-amber-50/70 border border-amber-200/75 border-l-[3px] border-l-amber-500 shadow-xs hover:bg-amber-50/95'
     : isNext
     ? 'bg-amber-50/40 border border-amber-200/80 shadow-2xs'
-    : isPast
-    ? 'bg-slate-50/60 border border-slate-200/70 opacity-75 hover:opacity-100'
-    : 'bg-white border border-slate-200/80 hover:border-slate-300 hover:shadow-xs';
+    : 'bg-white border border-slate-200/85 hover:border-slate-300 hover:shadow-xs';
 
   const iconBg = isCurrent
     ? '#d1fae5'
+    : isPast
+    ? '#e2e8f0'
     : isExam
     ? '#ffe4e6'
     : isConsult
     ? '#fef3c7'
     : `${accent}14`;
 
-  const iconColor = isCurrent ? '#047857' : accent;
+  const iconColor = isPast ? '#64748b' : isCurrent ? '#047857' : accent;
 
   return (
     <article
@@ -76,7 +80,7 @@ export const PairCard: React.FC<PairCardProps> = ({
           }}
           title={
             isExam || isConsult
-              ? `Показать все экзамены и консультации`
+              ? 'Показать все экзамены и консультации'
               : discipline
               ? `Фильтровать по: ${discipline.ruTitle}`
               : undefined
@@ -102,12 +106,16 @@ export const PairCard: React.FC<PairCardProps> = ({
 
         {/* Main card content */}
         <div className="flex-1 min-w-0 space-y-2">
-          {/* Clean metadata line with highlighted badge for exams & consultations */}
+          {/* Clean metadata line with highlighted badge for live, exam & consultation */}
           <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
             <div className="flex items-center gap-2 flex-wrap text-slate-500">
               <span
                 className={`inline-flex items-center gap-1 font-bold tabular-nums ${
-                  isCurrent ? 'text-emerald-800' : 'text-slate-900'
+                  isCurrent
+                    ? 'text-emerald-800'
+                    : isPast
+                    ? 'text-slate-500'
+                    : 'text-slate-900'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -116,24 +124,44 @@ export const PairCard: React.FC<PairCardProps> = ({
               {String(pair.room || '').trim() !== '' && (
                 <>
                   <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-slate-600">
+                  <span
+                    className={`inline-flex items-center gap-1 font-medium ${
+                      isPast ? 'text-slate-400' : 'text-slate-600'
+                    }`}
+                  >
                     <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     ауд. {String(pair.room).trim()}
                   </span>
                 </>
               )}
               {isExam ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-bold">
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                    isPast
+                      ? 'bg-slate-200 text-slate-600'
+                      : 'bg-rose-600 text-white'
+                  }`}
+                >
                   Экзамен
                 </span>
               ) : isConsult ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-bold">
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                    isPast
+                      ? 'bg-slate-200 text-slate-600'
+                      : 'bg-amber-500 text-white'
+                  }`}
+                >
                   Консультация
                 </span>
               ) : (
                 <>
                   <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className={`font-semibold ${typeConf.colorClass}`}>
+                  <span
+                    className={`font-semibold ${
+                      isPast ? 'text-slate-400' : typeConf.colorClass
+                    }`}
+                  >
                     {typeConf.label}
                   </span>
                 </>
@@ -141,8 +169,9 @@ export const PairCard: React.FC<PairCardProps> = ({
             </div>
 
             {isCurrent && (
-              <span className="text-xs font-bold text-emerald-700 whitespace-nowrap">
-                Идёт сейчас
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold whitespace-nowrap shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                <span>Идёт сейчас</span>
               </span>
             )}
             {isNext && (
@@ -150,16 +179,29 @@ export const PairCard: React.FC<PairCardProps> = ({
                 Следующая
               </span>
             )}
+            {isPast && (
+              <span className="text-[11px] font-medium text-slate-400 whitespace-nowrap">
+                Завершена
+              </span>
+            )}
           </div>
 
           {/* Subject title */}
-          <h3 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug">
+          <h3
+            className={`text-[15px] sm:text-base font-bold leading-snug ${
+              isPast ? 'text-slate-500' : 'text-slate-900'
+            }`}
+          >
             {pair.title || discipline?.ruTitle || 'Занятие'}
           </h3>
 
           {/* Teacher row */}
           {String(pair.teacherName || '').trim() !== '' && (
-            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 pt-0.5">
+            <div
+              className={`flex items-center justify-between gap-2 text-xs pt-0.5 ${
+                isPast ? 'text-slate-400' : 'text-slate-600'
+              }`}
+            >
               <div className="flex items-center gap-1.5 min-w-0">
                 <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span className="truncate font-medium">{pair.teacherName}</span>
