@@ -1,89 +1,42 @@
-import React, { useState } from 'react';
-import { Share2, Calendar, Check, Copy } from 'lucide-react';
-import { GROUP_NAME, FACULTY_NAME } from '../data/scheduleData';
+import React from 'react';
+import { Share2 } from 'lucide-react';
+import { GROUP_NAME } from '../data/scheduleData';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
-  currentTime: Date;
   onOpenShare: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  currentTime,
-  onOpenShare,
-}) => {
-  const [copiedQuick, setCopiedQuick] = useState(false);
-
-  const handleQuickCopy = () => {
-    const cleanUrl = window.location.origin + window.location.pathname;
-    navigator.clipboard.writeText(cleanUrl);
-    setCopiedQuick(true);
-    setTimeout(() => setCopiedQuick(false), 2000);
-  };
-
-  const formattedDate = currentTime.toLocaleDateString('ru-RU', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'long',
-  });
-
+export const Header: React.FC<HeaderProps> = ({ onOpenShare }) => {
   return (
-    <header className="relative bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        
-        {/* Left branding */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center font-extrabold text-base shadow-sm shadow-indigo-200">
-            ML
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight">
-                Расписание {GROUP_NAME}
-              </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                2026/2027
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 font-medium hidden sm:block">
-              {FACULTY_NAME}
-            </p>
-          </div>
+    <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        {/* Brand zone */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/icon-header.png"
+            alt={`Логотип ${GROUP_NAME}`}
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0 shadow-xs"
+          />
+          <span className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight whitespace-nowrap truncate">
+            Расписание {GROUP_NAME}
+          </span>
         </div>
 
-        {/* Right controls: Current date, copy link & share */}
-        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap sm:flex-nowrap">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200 text-xs font-semibold text-slate-700 capitalize">
-            <Calendar className="w-3.5 h-3.5 text-slate-500" />
-            <span>{formattedDate}</span>
-          </div>
+        {/* Actions: compact PWA install + share */}
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
 
           <button
-            onClick={handleQuickCopy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs font-semibold transition-all shadow-xs cursor-pointer"
-            title="Скопировать прямую ссылку на расписание"
-          >
-            {copiedQuick ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-700 font-bold">Скопировано!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 text-slate-500" />
-                <span>Копировать ссылку</span>
-              </>
-            )}
-          </button>
-
-          <button
+            type="button"
             onClick={onOpenShare}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold transition-all shadow-xs shadow-indigo-200 cursor-pointer"
+            className="flex items-center justify-center gap-1.5 min-h-[38px] px-3 sm:px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 active:bg-violet-900 text-white text-xs font-semibold transition-all duration-150 shadow-xs cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+            aria-label="Поделиться расписанием"
           >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>Поделиться</span>
+            <Share2 className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Поделиться</span>
           </button>
         </div>
-
       </div>
     </header>
   );

@@ -1,10 +1,91 @@
-import { DisciplineInfo, TeacherInfo, PairItem, ConsultationItem } from '../types';
+import { DisciplineInfo, TeacherInfo, PairItem, ConsultationItem, SemesterId } from '../types';
 
 export const GROUP_NAME = 'ML-243';
 export const GROUP_FULL_NAME = 'Группа ML-243 · Расписание занятий';
-export const FACULTY_NAME = 'Расписание занятий для группы ML-243 (19.09.2026 – 05.10.2026)';
+export const FACULTY_NAME = '2 семестр · 2026/2027 учебный год';
 
-export const DISCIPLINES: DisciplineInfo[] = [
+export const SEMESTER_META: Record<SemesterId, {
+  id: SemesterId;
+  label: string;
+  shortLabel: string;
+  period: string;
+  subtitle: string;
+  isArchive: boolean;
+}> = {
+  1: {
+    id: 1,
+    label: '1 семестр',
+    shortLabel: '1 сем',
+    period: '19 сен – 5 окт 2026',
+    subtitle: 'Архив · 19.09.2026 – 05.10.2026',
+    isArchive: true,
+  },
+  2: {
+    id: 2,
+    label: '2 семестр',
+    shortLabel: '2 сем',
+    period: 'Весна 2027',
+    subtitle: 'Текущий · 2026/2027 учебный год',
+    isArchive: false,
+  },
+};
+
+export const DISCIPLINES_SEM2: DisciplineInfo[] = [
+  {
+    id: 'analiza_economico_financiara',
+    ruTitle: 'Экономико-финансовый анализ',
+    roTitle: 'Analiza economico-financiară',
+    shortTitle: 'Экономико-финансовый анализ',
+    icon: 'BarChart3',
+    badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    accentColor: '#4f46e5',
+    lightBg: 'bg-indigo-50/75',
+    borderClass: 'border-indigo-200',
+    keywords: ['экономико-финансовый анализ', 'анализ', 'финансы', 'экономика', 'analiza'],
+    semester: 2,
+  },
+  {
+    id: 'logistica_distributiei',
+    ruTitle: 'Логистика распределения',
+    roTitle: 'Logistica distribuţiei',
+    shortTitle: 'Логистика распределения',
+    icon: 'Truck',
+    badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
+    accentColor: '#0284c7',
+    lightBg: 'bg-sky-50/75',
+    borderClass: 'border-sky-200',
+    keywords: ['логистика распределения', 'логистика', 'распределение', 'distributie'],
+    semester: 2,
+  },
+  {
+    id: 'tehnici_promovare',
+    ruTitle: 'Техники продвижения',
+    roTitle: 'Tehnici de promovare',
+    shortTitle: 'Техники продвижения',
+    icon: 'Megaphone',
+    badgeColor: 'bg-pink-50 text-pink-700 border-pink-200',
+    accentColor: '#db2777',
+    lightBg: 'bg-pink-50/75',
+    borderClass: 'border-pink-200',
+    keywords: ['техники продвижения', 'продвижение', 'маркетинг', 'promovare'],
+    semester: 2,
+  },
+  {
+    id: 'ecomarketing',
+    ruTitle: 'Экомаркетинг',
+    roTitle: 'Ecomarketing',
+    shortTitle: 'Экомаркетинг',
+    icon: 'Leaf',
+    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    accentColor: '#059669',
+    lightBg: 'bg-emerald-50/75',
+    borderClass: 'border-emerald-200',
+    keywords: ['экомаркетинг', 'экологический маркетинг', 'эко', 'ecomarketing'],
+    semester: 2,
+  },
+];
+
+export const DISCIPLINES_SEM1: DisciplineInfo[] = [
   {
     id: 'management_calitate',
     ruTitle: 'Менеджмент качества',
@@ -14,8 +95,9 @@ export const DISCIPLINES: DisciplineInfo[] = [
     badgeColor: 'bg-blue-500/10 text-blue-700 border-blue-200',
     accentColor: '#2563eb',
     lightBg: 'bg-blue-50/70',
-    borderClass: 'border-l-blue-500',
-    keywords: ['менеджмент качества', 'управление качеством', 'managementul calitatii', 'turcan', 'цуркан']
+    borderClass: 'border-blue-200',
+    keywords: ['менеджмент качества', 'управление качеством', 'managementul calitatii', 'turcan', 'цуркан'],
+    semester: 1,
   },
   {
     id: 'filosofie',
@@ -26,8 +108,9 @@ export const DISCIPLINES: DisciplineInfo[] = [
     badgeColor: 'bg-amber-500/10 text-amber-800 border-amber-200',
     accentColor: '#d97706',
     lightBg: 'bg-amber-50/70',
-    borderClass: 'border-l-amber-500',
-    keywords: ['философия', 'критическое мышление', 'filosofie', 'gindire critica', 'maistru', 'майстру']
+    borderClass: 'border-amber-200',
+    keywords: ['философия', 'критическое мышление', 'filosofie', 'gindire critica', 'maistru', 'майстру'],
+    semester: 1,
   },
   {
     id: 'logistica',
@@ -38,8 +121,9 @@ export const DISCIPLINES: DisciplineInfo[] = [
     badgeColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
     accentColor: '#059669',
     lightBg: 'bg-emerald-50/70',
-    borderClass: 'border-l-emerald-500',
-    keywords: ['логистика', 'запасы', 'снабжение', 'logistica', 'stocuri', 'bogdanova', 'богданова']
+    borderClass: 'border-emerald-200',
+    keywords: ['логистика', 'запасы', 'снабжение', 'logistica', 'stocuri', 'bogdanova', 'богданова'],
+    semester: 1,
   },
   {
     id: 'comert_international',
@@ -50,8 +134,9 @@ export const DISCIPLINES: DisciplineInfo[] = [
     badgeColor: 'bg-purple-500/10 text-purple-700 border-purple-200',
     accentColor: '#7c3aed',
     lightBg: 'bg-purple-50/70',
-    borderClass: 'border-l-purple-500',
-    keywords: ['международная торговля', 'торговля', 'comert international', 'badarau', 'бэдэрэу']
+    borderClass: 'border-purple-200',
+    keywords: ['международная торговля', 'торговля', 'comert international', 'badarau', 'бэдэрэу'],
+    semester: 1,
   },
   {
     id: 'integrare_economica',
@@ -62,10 +147,19 @@ export const DISCIPLINES: DisciplineInfo[] = [
     badgeColor: 'bg-rose-500/10 text-rose-700 border-rose-200',
     accentColor: '#e11d48',
     lightBg: 'bg-rose-50/70',
-    borderClass: 'border-l-rose-500',
-    keywords: ['экономическая интеграция', 'европейская экономика', 'интеграция', 'integrarea economica', 'badarau', 'бэдэрэу']
-  }
+    borderClass: 'border-rose-200',
+    keywords: ['экономическая интеграция', 'европейская экономика', 'интеграция', 'integrarea economica', 'badarau', 'бэдэрэу'],
+    semester: 1,
+  },
 ];
+
+export const DISCIPLINES: DisciplineInfo[] = [...DISCIPLINES_SEM2, ...DISCIPLINES_SEM1];
+
+export function getDisciplinesBySemester(semester: SemesterId): DisciplineInfo[] {
+  return semester === 2 ? DISCIPLINES_SEM2 : DISCIPLINES_SEM1;
+}
+
+export const SCHEDULE_PAIRS_SEM2: PairItem[] = [];
 
 export const TEACHERS: TeacherInfo[] = [
   {

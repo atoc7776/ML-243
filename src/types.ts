@@ -1,4 +1,5 @@
 export type PairType = 'curs' | 'sem' | 'lab' | 'consult' | 'exam';
+export type SemesterId = 1 | 2;
 
 export interface DisciplineInfo {
   id: string;
@@ -11,6 +12,7 @@ export interface DisciplineInfo {
   lightBg: string;
   borderClass: string;
   keywords: string[];
+  semester?: SemesterId;
 }
 
 export interface TeacherInfo {
