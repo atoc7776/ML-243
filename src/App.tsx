@@ -274,22 +274,13 @@ export default function App() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleSwitchSemester(sem)}
-                  className={`flex items-center gap-1.5 min-h-[32px] px-3 sm:px-3.5 py-1 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+                  className={`flex items-center justify-center min-h-[32px] px-3.5 sm:px-4 py-1 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
                     isActive
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <span>{meta.label}</span>
-                  {sem === 1 && (
-                    <span
-                      className={`text-[10px] font-medium ${
-                        isActive ? 'text-slate-400' : 'text-slate-500'
-                      }`}
-                    >
-                      архив
-                    </span>
-                  )}
                 </button>
               );
             })}
